@@ -48,11 +48,12 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
-      - name: Set up Go
-        uses: actions/setup-go@v7
+
+      - name: Tools
+        uses: ./.github/actions/tools
         with:
+          tools: crdoc helmdocs
           go-version: ${{ env.GOLANG_VERSION }}
-          check-latest: true
 
       - name: Make Build
         run: make validate-docs
@@ -106,6 +107,12 @@ jobs:
           go-version: ${{ env.GOLANG_VERSION }}
           check-latest: true
 
+      - name: Tools
+        uses: ./.github/actions/tools
+        with:
+          tools: golangci-lint
+          go-version: ${{ env.GOLANG_VERSION }}
+
       - name: Make Build
         run: make build
 
@@ -139,6 +146,12 @@ jobs:
       with:
         go-version: ${{ env.GOLANG_VERSION }}
         check-latest: true
+
+    - name: Tools
+      uses: ./.github/actions/tools
+      with:
+        tools: setup-envtest
+        go-version: ${{ env.GOLANG_VERSION }}
 
     - name: Setup KinD Cluster
       env:
