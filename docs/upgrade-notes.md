@@ -35,9 +35,9 @@ With the old CRD, `passwordRef` is pruned and a resource that sets it without `p
 ### Stored objects
 
 Objects stored under the old schema stay valid through CRD validation ratcheting, which is on by default from
-Kubernetes 1.30. Without it (earlier versions, or the `CRDValidationRatcheting` feature gate off), every update of a
-stored object that the new rules reject fails, including the finalizer updates of the operator. Correct such objects
-before the CRD is replaced.
+Kubernetes 1.30. Upgrading to 3.7.0 on Kubernetes below 1.30, or with the `CRDValidationRatcheting` feature gate off,
+makes every update of a stored object that the new rules reject fail, including the finalizer updates of the operator.
+Correct the objects that the new rules reject (listed below) before the CRD is replaced.
 
 - An edit of an unrelated field is accepted for every stored object, including a Maven proxy with `username` only. The
   API server returns a warning for the invalid authentication block.
