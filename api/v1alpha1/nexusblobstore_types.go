@@ -184,5 +184,5 @@ type NexusBlobStoreList struct {
 }
 
 func init() {
-	SchemeBuilder.Register(&NexusBlobStore{}, &NexusBlobStoreList{})
+	SchemeBuilder.Register(addKnownTypes(&NexusBlobStore{}, &NexusBlobStoreList{}))
 }

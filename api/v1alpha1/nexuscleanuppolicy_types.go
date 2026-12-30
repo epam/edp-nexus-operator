@@ -99,5 +99,5 @@ type NexusCleanupPolicyList struct {
 }
 
 func init() {
-	SchemeBuilder.Register(&NexusCleanupPolicy{}, &NexusCleanupPolicyList{})
+	SchemeBuilder.Register(addKnownTypes(&NexusCleanupPolicy{}, &NexusCleanupPolicyList{}))
 }

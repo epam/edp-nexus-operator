@@ -74,5 +74,5 @@ type NexusRoleList struct {
 }
 
 func init() {
-	SchemeBuilder.Register(&NexusRole{}, &NexusRoleList{})
+	SchemeBuilder.Register(addKnownTypes(&NexusRole{}, &NexusRoleList{}))
 }

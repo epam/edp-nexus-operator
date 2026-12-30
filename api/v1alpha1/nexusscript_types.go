@@ -76,5 +76,5 @@ type NexusScriptList struct {
 }
 
 func init() {
-	SchemeBuilder.Register(&NexusScript{}, &NexusScriptList{})
+	SchemeBuilder.Register(addKnownTypes(&NexusScript{}, &NexusScriptList{}))
 }

@@ -50,5 +50,5 @@ type NexusList struct {
 }
 
 func init() {
-	SchemeBuilder.Register(&Nexus{}, &NexusList{})
+	SchemeBuilder.Register(addKnownTypes(&Nexus{}, &NexusList{}))
 }

@@ -99,5 +99,5 @@ type NexusUserList struct {
 }
 
 func init() {
-	SchemeBuilder.Register(&NexusUser{}, &NexusUserList{})
+	SchemeBuilder.Register(addKnownTypes(&NexusUser{}, &NexusUserList{}))
 }
