@@ -4,9 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
-	"sigs.k8s.io/controller-runtime/pkg/webhook"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
 	nexusApi "github.com/epam/edp-nexus-operator/api/v1alpha1"
@@ -27,8 +25,7 @@ func NewNexusRepositoryValidationWebhook() *NexusRepositoryValidationWebhook {
 
 // SetupWebhookWithManager sets up the webhook with the manager for NexusRepository CR.
 func (r *NexusRepositoryValidationWebhook) SetupWebhookWithManager(mgr ctrl.Manager) error {
-	err := ctrl.NewWebhookManagedBy(mgr).
-		For(&nexusApi.NexusRepository{}).
+	err := ctrl.NewWebhookManagedBy(mgr, &nexusApi.NexusRepository{}).
 		WithValidator(r).
 		Complete()
 	if err != nil {
@@ -38,12 +35,12 @@ func (r *NexusRepositoryValidationWebhook) SetupWebhookWithManager(mgr ctrl.Mana
 	return nil
 }
 
-var _ webhook.CustomValidator = &NexusRepositoryValidationWebhook{}
+var _ admission.Validator[*nexusApi.NexusRepository] = &NexusRepositoryValidationWebhook{}
 
 // ValidateCreate is a webhook for validating the creation of the NexusRepository CR.
 func (*NexusRepositoryValidationWebhook) ValidateCreate(
 	ctx context.Context,
-	obj runtime.Object,
+	obj *nexusApi.NexusRepository,
 ) (warnings admission.Warnings, err error) {
 	req, err := admission.RequestFromContext(ctx)
 	if err != nil {
@@ -55,55 +52,32 @@ func (*NexusRepositoryValidationWebhook) ValidateCreate(
 
 	log.Info("Validate create")
 
-	createdNexusRepository, ok := obj.(*nexusApi.NexusRepository)
-	if !ok {
-		log.Info("The wrong object given, skipping validation")
-
-		return nil, nil
+	if err = validateCreate(&obj.Spec); err != nil {
+		return nil, fmt.Errorf("object NexusRepository %s is invalid: %w", obj.Name, err)
 	}
 
-	if err = validateCreate(&createdNexusRepository.Spec); err != nil {
-		return nil, fmt.Errorf("object NexusRepository %s is invalid: %w", createdNexusRepository.Name, err)
-	}
-
-	return deprecatedPasswordWarning(&createdNexusRepository.Spec), nil
+	return deprecatedPasswordWarning(&obj.Spec), nil
 }
 
 // ValidateUpdate is a webhook for validating the updating of the NexusRepository CR.
 func (*NexusRepositoryValidationWebhook) ValidateUpdate(
 	ctx context.Context,
-	oldObj, newObj runtime.Object,
+	oldObj, newObj *nexusApi.NexusRepository,
 ) (warnings admission.Warnings, err error) {
-	log := ctrl.LoggerFrom(ctx)
+	ctrl.LoggerFrom(ctx).Info("Validate update")
 
-	log.Info("Validate update")
-
-	oldNexusRepository, ok := oldObj.(*nexusApi.NexusRepository)
-	if !ok {
-		log.Info("The wrong object given, skipping validation")
-
-		return nil, nil
+	if err = validateUpdate(&oldObj.Spec, &newObj.Spec); err != nil {
+		return nil, fmt.Errorf("object NexusRepository %s is invalid: %w", newObj.Name, err)
 	}
 
-	updatedNexusRepository, ok := newObj.(*nexusApi.NexusRepository)
-	if !ok {
-		log.Info("The wrong object given, skipping validation")
-
-		return nil, nil
-	}
-
-	if err = validateUpdate(&oldNexusRepository.Spec, &updatedNexusRepository.Spec); err != nil {
-		return nil, fmt.Errorf("object NexusRepository %s is invalid: %w", updatedNexusRepository.Name, err)
-	}
-
-	return deprecatedPasswordWarning(&updatedNexusRepository.Spec), nil
+	return deprecatedPasswordWarning(&newObj.Spec), nil
 }
 
 // ValidateDelete is a webhook for validating the deleting of the NexusRepository CR.
 // It is skipped for now. Add kubebuilder:webhook:verbs=delete to enable it.
 func (*NexusRepositoryValidationWebhook) ValidateDelete(
 	_ context.Context,
-	_ runtime.Object,
+	_ *nexusApi.NexusRepository,
 ) (warnings admission.Warnings, err error) {
 	return nil, nil
 }

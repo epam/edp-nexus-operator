@@ -7,7 +7,6 @@ import (
 	"github.com/go-logr/logr"
 	"github.com/stretchr/testify/require"
 	v1 "k8s.io/api/admission/v1"
-	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
@@ -20,7 +19,7 @@ func TestNexusRepositoryValidationWebhook_ValidateCreate(t *testing.T) {
 
 	tests := []struct {
 		name    string
-		obj     runtime.Object
+		obj     *nexusApi.NexusRepository
 		wantErr require.ErrorAssertionFunc
 	}{
 		{
@@ -122,11 +121,6 @@ func TestNexusRepositoryValidationWebhook_ValidateCreate(t *testing.T) {
 				require.Contains(t, err.Error(), "repository format is not specified")
 			},
 		},
-		{
-			name:    "wrong object given - skipping validation",
-			obj:     &nexusApi.NexusUser{},
-			wantErr: require.NoError,
-		},
 	}
 
 	for _, tt := range tests {
@@ -155,8 +149,8 @@ func TestNexusRepositoryValidationWebhook_ValidateUpdate(t *testing.T) {
 
 	tests := []struct {
 		name    string
-		oldObj  runtime.Object
-		newObj  runtime.Object
+		oldObj  *nexusApi.NexusRepository
+		newObj  *nexusApi.NexusRepository
 		wantErr require.ErrorAssertionFunc
 	}{
 		{
@@ -321,18 +315,6 @@ func TestNexusRepositoryValidationWebhook_ValidateUpdate(t *testing.T) {
 				require.Error(t, err)
 				require.Contains(t, err.Error(), "repository format go cannot be changed to another")
 			},
-		},
-		{
-			name:    "wrong old object given - skipping validation",
-			oldObj:  &nexusApi.NexusUser{},
-			newObj:  &nexusApi.NexusRepository{},
-			wantErr: require.NoError,
-		},
-		{
-			name:    "wrong new object given - skipping validation",
-			oldObj:  &nexusApi.NexusRepository{},
-			newObj:  &nexusApi.NexusUser{},
-			wantErr: require.NoError,
 		},
 	}
 

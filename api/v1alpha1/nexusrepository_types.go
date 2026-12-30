@@ -165,5 +165,5 @@ type NexusRepositoryList struct {
 }
 
 func init() {
-	SchemeBuilder.Register(&NexusRepository{}, &NexusRepositoryList{})
+	SchemeBuilder.Register(addKnownTypes(&NexusRepository{}, &NexusRepositoryList{}))
 }
